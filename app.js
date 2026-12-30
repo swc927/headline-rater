@@ -78,7 +78,10 @@
   ];
 
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-  const wordList = (s) => s.toLowerCase().match(/[a-z0-9']+/g) || [];
+  const segmenter = Intl.Segmenter && new Intl.Segmenter(undefined, { granularity: 'word' });
+  const wordList = s => segmenter
+    ? Array.from(segmenter.segment(s.toLowerCase())).filter(x => x.isWordLike).map(x => x.segment)
+    : s.toLowerCase().match(/[\p{L}\p{M}\p{N}']+/gu) || [];
   const hasNumber = (s) => /\d/.test(s);
   const hasBrackets = (s) => /[\[\(\{].*[\]\)\}]/.test(s);
 
